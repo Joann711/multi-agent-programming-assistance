@@ -1,0 +1,3169 @@
+run,example_id,original_code,description,agent_output,execution_time,Number of errors,Passed_tests
+1,0,"def _isna_new(obj):
+    elif isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass, ABCExtensionArray)):
+        return _isna_ndarraylike(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike(np.asarray(obj))
+    else:
+        return False
+",,"def _isna_new(obj):
+    if isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass)):
+        return _isna_ndarraylike(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike(np.asarray(obj))
+    else:
+        return False",46.36135053634644,1,
+1,1,"def _isna_old(obj):
+    elif isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass, ABCExtensionArray)):
+        return _isna_ndarraylike_old(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike_old(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike_old(np.asarray(obj))
+    else:
+        return False
+",,"def _isna_old(obj):
+    if isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass)):
+        return _isna_ndarraylike_old(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike_old(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike_old(np.asarray(obj))
+    else:
+        return False",46.426748752594,1,
+1,2,"def _use_inf_as_na(key):
+        globals()[""_isna""] = _isna_new
+
+
+def _isna_ndarraylike(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_extension_array_dtype(dtype):
+        result = values.isna()
+    elif is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=False)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = np.isnan(values)
+
+    # box
+    if isinstance(obj, ABCSeries):
+        result = obj._constructor(result, index=obj.index, name=obj.name, copy=False)
+
+    return result
+
+
+def _isna_ndarraylike_old(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=True)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = ~np.isfinite(values)
+
+    # box
+    if isinstance(obj, ABCSeries):",,"import numpy as np
+
+def _use_inf_as_na(key):
+    globals()[""_isna""] = _isna_new
+
+def _isna_ndarraylike(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_extension_array_dtype(dtype):
+        result = values.isna()
+    elif is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=False)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = np.isnan(values)
+
+    # box
+    if isinstance(obj, ABCSeries):
+        result = obj._constructor(result, index=obj.index, name=obj.name, copy=False)
+
+    return result
+
+def _isna_ndarraylike_old(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=True)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = ~np.isfinite(values)
+
+    # box
+    if isinstance(obj, ABCSeries):
+        result = obj._constructor(result, index=obj.index, name=obj.name, copy=False)
+
+    return result",105.0006959438324,2,
+1,3,"class SchemaBase(BaseModel):
+    not_: Optional[List[Any]] = PSchema(None, alias=""not"")  # type: ignore
+    items: Optional[Any] = None
+    properties: Optional[Dict[str, Any]] = None
+    additionalProperties: Optional[Union[bool, Any]] = None
+    description: Optional[str] = None
+    format: Optional[str] = None
+    default: Optional[Any] = None",,"from typing import List, Any, Dict, Union, Optional
+from pydantic import BaseModel, PSchema
+
+class SchemaBase(BaseModel):
+    not_: Optional[List[Any]] = PSchema(None, alias=""not"")  # type: ignore
+    items: Optional[Any] = None
+    properties: Optional[Dict[str, Any]] = None
+    additionalProperties: Optional[Union[bool, Any]] = None
+    description: Optional[str] = None
+    format: Optional[str] = None
+    default: Optional[Any] = None",84.09027004241943,1,
+1,4,"class Schema(SchemaBase):
+    not_: Optional[List[SchemaBase]] = PSchema(None, alias=""not"")  # type: ignore
+    items: Optional[SchemaBase] = None
+    properties: Optional[Dict[str, SchemaBase]] = None
+    additionalProperties: Optional[Union[bool, SchemaBase]] = None
+
+
+class Example(BaseModel):",,"from typing import List, Optional, Dict, Union
+from pydantic import BaseModel
+
+class SchemaBase(BaseModel):
+    pass
+
+class Schema(SchemaBase):
+    not_: Optional[List[SchemaBase]] = None  # type: ignore
+    items: Optional[SchemaBase] = None
+    properties: Optional[Dict[str, SchemaBase]] = None
+    additionalProperties: Optional[Union[bool, SchemaBase]] = None
+
+class Example(BaseModel):
+    pass",60.45763158798218,1,
+1,5,"class Operation(BaseModel):
+    operationId: Optional[str] = None
+    parameters: Optional[List[Union[Parameter, Reference]]] = None
+    requestBody: Optional[Union[RequestBody, Reference]] = None
+    responses: Union[Responses, Dict[Union[str], Response]]
+    # Workaround OpenAPI recursive reference
+    callbacks: Optional[Dict[str, Union[Dict[str, Any], Reference]]] = None
+    deprecated: Optional[bool] = None",,"from typing import Optional, List, Union, Dict
+from pydantic import BaseModel
+
+class Parameter(BaseModel):
+    pass
+
+class Reference(BaseModel):
+    pass
+
+class RequestBody(BaseModel):
+    pass
+
+class Response(BaseModel):
+    pass
+
+class Responses(BaseModel):
+    pass
+
+class Callback(BaseModel):
+    pass
+
+class Operation(BaseModel):
+    operationId: Optional[str] = None
+    parameters: Optional[List[Union[Parameter, Reference]]] = None
+    requestBody: Optional[Union[RequestBody, Reference]] = None
+    responses: Union[Responses, Dict[str, Response]]
+    # Workaround OpenAPI recursive reference
+    callbacks: Optional[Dict[str, Union[Dict[str, Any], Reference]]] = None
+    deprecated: Optional[bool] = None",70.33857345581055,1,
+1,6,"class SeriesGroupBy(GroupBy):
+            res, out = np.zeros(len(ri), dtype=out.dtype), res
+            res[ids[idx]] = out
+
+        return Series(res, index=ri, name=self._selection_name)
+
+    @Appender(Series.describe.__doc__)
+    def describe(self, **kwargs):",,"import numpy as np
+from pandas.api.types import is_numeric_dtype
+from pandas.core.groupby.generic import GroupBy
+from pandas.core.groupby.generic import Appender
+from pandas.core.series import Series
+
+class SeriesGroupBy(GroupBy):
+    def __init__(self, obj, by, axis=0, level=None, as_index=True, sort=True, group_keys=True, squeeze=False, observed=False, dropna=True):
+        super().__init__(obj, by, axis, level, as_index, sort, group_keys, squeeze, observed, dropna)
+
+    def _get_group_index(self, key):
+        return self.obj.index.get_level_values(key)
+
+    def _get_group_data(self, key):
+        return self.obj[self._get_group_index(key)]
+
+    def _get_group_result(self, key, result):
+        return Series(result, index=self._get_group_index(key), name=self._selection_name)
+
+    @Appender(Series.describe.__doc__)
+    def describe(self, **kwargs):
+        return super().describe(**kwargs)",82.7965955734253,3,
+1,7,"class SeriesGroupBy(GroupBy):
+        minlength = ngroups or 0
+        out = np.bincount(ids[mask], minlength=minlength)
+
+        return Series(
+            out,
+            index=self.grouper.result_index,
+            name=self._selection_name,
+            dtype=""int64"",
+        )
+
+    def _apply_to_column_groupbys(self, func):
+        """""" return a pass thru """"""",,"class SeriesGroupBy(GroupBy):
+    minlength = ngroups or 0
+    out = np.bincount(ids[mask], minlength=minlength)
+
+    return Series(
+        out,
+        index=self.grouper.result_index,
+        name=self._selection_name,
+        dtype=""int64"",
+    )
+
+def _apply_to_column_groupbys(self, func):
+    """""" return a pass thru """"""
+    return self",50.66223120689392,3,
+1,8,"from pandas.core.dtypes.common import (
+)
+from pandas.core.dtypes.missing import isna, notna
+
+from pandas.core import nanops
+import pandas.core.algorithms as algorithms
+from pandas.core.arrays import Categorical, try_cast_to_ea",,"from pandas.core.dtypes.common import is_numeric_dtype
+from pandas.core.dtypes.missing import isna, notna
+
+from pandas.core import nanops
+import pandas.core.algorithms as algorithms
+from pandas.core.arrays import Categorical, try_cast_to_ea",24.838533401489254,1,
+1,9,"class GroupBy(_GroupBy):
+
+        if isinstance(self.obj, Series):
+            result.name = self.obj.name
+        return result
+
+    @classmethod
+    def _add_numeric_operations(cls):",,"class GroupBy:
+    def __init__(self, obj):
+        self.obj = obj
+
+    def __call__(self):
+        result = {}
+        if isinstance(self.obj, Series):
+            result.name = self.obj.name
+        return result
+
+    @classmethod
+    def _add_numeric_operations(cls):
+        pass",51.72411870956421,2,
+2,0,"def _isna_new(obj):
+    elif isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass, ABCExtensionArray)):
+        return _isna_ndarraylike(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike(np.asarray(obj))
+    else:
+        return False
+",,"def _isna_new(obj):
+    if isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass)):
+        return _isna_ndarraylike(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike(np.asarray(obj))
+    else:
+        return False",50.41456174850464,1,
+2,1,"def _isna_old(obj):
+    elif isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass, ABCExtensionArray)):
+        return _isna_ndarraylike_old(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike_old(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike_old(np.asarray(obj))
+    else:
+        return False
+",,"def _isna_old(obj):
+    if isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass)):
+        return _isna_ndarraylike_old(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike_old(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike_old(np.asarray(obj))
+    else:
+        return False",64.6907103061676,1,
+2,2,"def _use_inf_as_na(key):
+        globals()[""_isna""] = _isna_new
+
+
+def _isna_ndarraylike(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_extension_array_dtype(dtype):
+        result = values.isna()
+    elif is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=False)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = np.isnan(values)
+
+    # box
+    if isinstance(obj, ABCSeries):
+        result = obj._constructor(result, index=obj.index, name=obj.name, copy=False)
+
+    return result
+
+
+def _isna_ndarraylike_old(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=True)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = ~np.isfinite(values)
+
+    # box
+    if isinstance(obj, ABCSeries):",,"def _use_inf_as_na(_isna_new):
+    globals()[""_isna""] = _isna_new
+
+
+def _isna_ndarraylike(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_extension_array_dtype(dtype):
+        result = values.isna()
+    elif is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=False)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = np.isnan(values)
+
+    # box
+    if isinstance(obj, ABCSeries):
+        result = obj._constructor(result, index=obj.index, name=obj.name, copy=False)
+
+    return result
+
+
+def _isna_ndarraylike_old(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=True)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = ~np.isfinite(values)
+
+    # box
+    if isinstance(obj, ABCSeries):",102.16341066360474,2,
+2,3,"class SchemaBase(BaseModel):
+    not_: Optional[List[Any]] = PSchema(None, alias=""not"")  # type: ignore
+    items: Optional[Any] = None
+    properties: Optional[Dict[str, Any]] = None
+    additionalProperties: Optional[Union[bool, Any]] = None
+    description: Optional[str] = None
+    format: Optional[str] = None
+    default: Optional[Any] = None",,"from typing import List, Any, Dict, Union, Optional
+from pydantic import BaseModel, PSchema
+
+class SchemaBase(BaseModel):
+    not_: Optional[List[Any]] = PSchema(None, alias=""not"")  # type: ignore
+    items: Optional[Any] = None
+    properties: Optional[Dict[str, Any]] = None
+    additionalProperties: Optional[Union[bool, Any]] = None
+    description: Optional[str] = None
+    format: Optional[str] = None
+    default: Optional[Any] = None",32.49556636810303,1,
+2,4,"class Schema(SchemaBase):
+    not_: Optional[List[SchemaBase]] = PSchema(None, alias=""not"")  # type: ignore
+    items: Optional[SchemaBase] = None
+    properties: Optional[Dict[str, SchemaBase]] = None
+    additionalProperties: Optional[Union[bool, SchemaBase]] = None
+
+
+class Example(BaseModel):",,"from typing import Optional, List, Dict, Union
+from pydantic import BaseModel
+
+class SchemaBase(BaseModel):
+    pass
+
+class Schema(SchemaBase):
+    not_: Optional[List[SchemaBase]] = None  # type: ignore
+    items: Optional[SchemaBase] = None
+    properties: Optional[Dict[str, SchemaBase]] = None
+    additionalProperties: Optional[Union[bool, SchemaBase]] = None
+
+class Example(BaseModel):
+    pass",25.76617217063904,1,
+2,5,"class Operation(BaseModel):
+    operationId: Optional[str] = None
+    parameters: Optional[List[Union[Parameter, Reference]]] = None
+    requestBody: Optional[Union[RequestBody, Reference]] = None
+    responses: Union[Responses, Dict[Union[str], Response]]
+    # Workaround OpenAPI recursive reference
+    callbacks: Optional[Dict[str, Union[Dict[str, Any], Reference]]] = None
+    deprecated: Optional[bool] = None",,"from typing import Optional, List, Union, Dict
+from pydantic import BaseModel
+
+class Parameter(BaseModel):
+    pass
+
+class Reference(BaseModel):
+    pass
+
+class RequestBody(BaseModel):
+    pass
+
+class Response(BaseModel):
+    pass
+
+class Responses(BaseModel):
+    pass
+
+class Callback(BaseModel):
+    pass
+
+class Operation(BaseModel):
+    operationId: Optional[str] = None
+    parameters: Optional[List[Union[Parameter, Reference]]] = None
+    requestBody: Optional[Union[RequestBody, Reference]] = None
+    responses: Union[Responses, Dict[str, Response]]
+    # Workaround OpenAPI recursive reference
+    callbacks: Optional[Dict[str, Union[Dict[str, Any], Reference]]] = None
+    deprecated: Optional[bool] = None",34.54819941520691,1,
+2,6,"class SeriesGroupBy(GroupBy):
+            res, out = np.zeros(len(ri), dtype=out.dtype), res
+            res[ids[idx]] = out
+
+        return Series(res, index=ri, name=self._selection_name)
+
+    @Appender(Series.describe.__doc__)
+    def describe(self, **kwargs):",,"class SeriesGroupBy(GroupBy):
+    res, out = np.zeros(len(ri), dtype=out.dtype), res
+    res[ids[idx]] = out
+
+    return Series(res, index=ri, name=self._selection_name)
+
+@Appender(Series.describe.__doc__)
+def describe(self, **kwargs):",38.45365333557129,3,
+2,7,"class SeriesGroupBy(GroupBy):
+        minlength = ngroups or 0
+        out = np.bincount(ids[mask], minlength=minlength)
+
+        return Series(
+            out,
+            index=self.grouper.result_index,
+            name=self._selection_name,
+            dtype=""int64"",
+        )
+
+    def _apply_to_column_groupbys(self, func):
+        """""" return a pass thru """"""",,"class SeriesGroupBy(GroupBy):
+    minlength = ngroups or 0
+    out = np.bincount(ids[mask], minlength=minlength)
+
+    return Series(
+        out,
+        index=self.grouper.result_index,
+        name=self._selection_name,
+        dtype=""int64"",
+    )
+
+def _apply_to_column_groupbys(self, func):
+    """""" return a pass thru """"""
+    return self",41.87802171707153,3,
+2,8,"from pandas.core.dtypes.common import (
+)
+from pandas.core.dtypes.missing import isna, notna
+
+from pandas.core import nanops
+import pandas.core.algorithms as algorithms
+from pandas.core.arrays import Categorical, try_cast_to_ea",,"from pandas import isna, notna",21.087241888046265,1,
+2,9,"class GroupBy(_GroupBy):
+
+        if isinstance(self.obj, Series):
+            result.name = self.obj.name
+        return result
+
+    @classmethod
+    def _add_numeric_operations(cls):",,"class GroupBy(_GroupBy):
+    if isinstance(self.obj, Series):
+        result.name = self.obj.name
+    return result
+
+@classmethod
+def _add_numeric_operations(cls):
+    pass",28.99836158752441,2,
+3,0,"def _isna_new(obj):
+    elif isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass, ABCExtensionArray)):
+        return _isna_ndarraylike(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike(np.asarray(obj))
+    else:
+        return False
+",,"def _isna_new(obj):
+    if isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass)):
+        return _isna_ndarraylike(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike(np.asarray(obj))
+    else:
+        return False",32.866674184799194,1,
+3,1,"def _isna_old(obj):
+    elif isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass, ABCExtensionArray)):
+        return _isna_ndarraylike_old(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike_old(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike_old(np.asarray(obj))
+    else:
+        return False
+",,"def _isna_old(obj):
+    if isinstance(obj, type):
+        return False
+    elif isinstance(obj, (ABCSeries, np.ndarray, ABCIndexClass)):
+        return _isna_ndarraylike_old(obj)
+    elif isinstance(obj, ABCDataFrame):
+        return obj.isna()
+    elif isinstance(obj, list):
+        return _isna_ndarraylike_old(np.asarray(obj, dtype=object))
+    elif hasattr(obj, ""__array__""):
+        return _isna_ndarraylike_old(np.asarray(obj))
+    else:
+        return False",33.39259314537048,1,
+3,2,"def _use_inf_as_na(key):
+        globals()[""_isna""] = _isna_new
+
+
+def _isna_ndarraylike(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_extension_array_dtype(dtype):
+        result = values.isna()
+    elif is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=False)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = np.isnan(values)
+
+    # box
+    if isinstance(obj, ABCSeries):
+        result = obj._constructor(result, index=obj.index, name=obj.name, copy=False)
+
+    return result
+
+
+def _isna_ndarraylike_old(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=True)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = ~np.isfinite(values)
+
+    # box
+    if isinstance(obj, ABCSeries):",,"def _use_inf_as_na(_isna_new):
+    globals()[""_isna""] = _isna_new
+
+
+def _isna_ndarraylike(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_extension_array_dtype(dtype):
+        result = values.isna()
+    elif is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=False)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = np.isnan(values)
+
+    # box
+    if isinstance(obj, ABCSeries):
+        result = obj._constructor(result, index=obj.index, name=obj.name, copy=False)
+
+    return result
+
+
+def _isna_ndarraylike_old(obj):
+    values = getattr(obj, ""_values"", obj)
+    dtype = values.dtype
+
+    if is_string_dtype(dtype):
+        result = _isna_string_dtype(values, dtype, old=True)
+
+    elif needs_i8_conversion(dtype):
+        # this is the NaT pattern
+        result = values.view(""i8"") == iNaT
+    else:
+        result = ~np.isfinite(values)
+
+    # box
+    if isinstance(obj, ABCSeries):",52.57118773460388,2,
+3,3,"class SchemaBase(BaseModel):
+    not_: Optional[List[Any]] = PSchema(None, alias=""not"")  # type: ignore
+    items: Optional[Any] = None
+    properties: Optional[Dict[str, Any]] = None
+    additionalProperties: Optional[Union[bool, Any]] = None
+    description: Optional[str] = None
+    format: Optional[str] = None
+    default: Optional[Any] = None",,"from pydantic import BaseModel, Field, List, Any, Dict, Union
+from typing import Optional
+
+class SchemaBase(BaseModel):
+    not_: Optional[List[Any]] = Field(None, alias=""not"")  # type: ignore
+    items: Optional[Any] = None
+    properties: Optional[Dict[str, Any]] = None
+    additionalProperties: Optional[Union[bool, Any]] = None
+    description: Optional[str] = None
+    format: Optional[str] = None
+    default: Optional[Any] = None",33.31703448295593,1,
+3,4,"class Schema(SchemaBase):
+    not_: Optional[List[SchemaBase]] = PSchema(None, alias=""not"")  # type: ignore
+    items: Optional[SchemaBase] = None
+    properties: Optional[Dict[str, SchemaBase]] = None
+    additionalProperties: Optional[Union[bool, SchemaBase]] = None
+
+
+class Example(BaseModel):",,"from typing import Optional, List, Dict, Union
+from pydantic import BaseModel
+
+class SchemaBase(BaseModel):
+    pass
+
+class Schema(SchemaBase):
+    not_: Optional[List[SchemaBase]] = None  # type: ignore
+    items: Optional[SchemaBase] = None
+    properties: Optional[Dict[str, SchemaBase]] = None
+    additionalProperties: Optional[Union[bool, SchemaBase]] = None
+
+class Example(BaseModel):
+    pass",26.96294450759888,1,
+3,5,"class Operation(BaseModel):
+    operationId: Optional[str] = None
+    parameters: Optional[List[Union[Parameter, Reference]]] = None
+    requestBody: Optional[Union[RequestBody, Reference]] = None
+    responses: Union[Responses, Dict[Union[str], Response]]
+    # Workaround OpenAPI recursive reference
+    callbacks: Optional[Dict[str, Union[Dict[str, Any], Reference]]] = None
+    deprecated: Optional[bool] = None",,"from typing import Optional, List, Union, Dict
+from pydantic import BaseModel
+
+class Parameter(BaseModel):
+    pass
+
+class Reference(BaseModel):
+    pass
+
+class RequestBody(BaseModel):
+    pass
+
+class Response(BaseModel):
+    pass
+
+class Responses(BaseModel):
+    pass
+
+class Callback(BaseModel):
+    pass
+
+class Operation(BaseModel):
+    operationId: Optional[str] = None
+    parameters: Optional[List[Union[Parameter, Reference]]] = None
+    requestBody: Optional[Union[RequestBody, Reference]] = None
+    responses: Union[Responses, Dict[str, Response]]
+    # Workaround OpenAPI recursive reference
+    callbacks: Optional[Dict[str, Union[Dict[str, Any], Reference]]] = None
+    deprecated: Optional[bool] = None",29.411550998687744,1,
+3,6,"class SeriesGroupBy(GroupBy):
+            res, out = np.zeros(len(ri), dtype=out.dtype), res
+            res[ids[idx]] = out
+
+        return Series(res, index=ri, name=self._selection_name)
+
+    @Appender(Series.describe.__doc__)
+    def describe(self, **kwargs):",,"class SeriesGroupBy(GroupBy):
+    res, out = np.zeros(len(ri), dtype=out.dtype), res
+    res[ids[idx]] = out
+
+    return Series(res, index=ri, name=self._selection_name)
+
+@Appender(Series.describe.__doc__)
+def describe(self, **kwargs):",38.20018887519837,3,
+3,7,"class SeriesGroupBy(GroupBy):
+        minlength = ngroups or 0
+        out = np.bincount(ids[mask], minlength=minlength)
+
+        return Series(
+            out,
+            index=self.grouper.result_index,
+            name=self._selection_name,
+            dtype=""int64"",
+        )
+
+    def _apply_to_column_groupbys(self, func):
+        """""" return a pass thru """"""",,"class SeriesGroupBy(GroupBy):
+    minlength = ngroups or 0
+    out = np.bincount(ids[mask], minlength=minlength)
+
+    return Series(
+        out,
+        index=self.grouper.result_index,
+        name=self._selection_name,
+        dtype=""int64"",
+    )
+
+def _apply_to_column_groupbys(self, func):
+    """""" return a pass thru """"""
+    return self",45.290385246276855,3,
+3,8,"from pandas.core.dtypes.common import (
+)
+from pandas.core.dtypes.missing import isna, notna
+
+from pandas.core import nanops
+import pandas.core.algorithms as algorithms
+from pandas.core.arrays import Categorical, try_cast_to_ea",,"from pandas import isna, notna",20.27058434486389,1,
+3,9,"class GroupBy(_GroupBy):
+
+        if isinstance(self.obj, Series):
+            result.name = self.obj.name
+        return result
+
+    @classmethod
+    def _add_numeric_operations(cls):",,"class GroupBy(_GroupBy):
+
+    if isinstance(self.obj, Series):
+        result.name = self.obj.name
+    return result
+
+@classmethod
+def _add_numeric_operations(cls):",28.59430813789368,2,
+1,0,"def bitcount(n):
+    count = 0
+    while n:
+        n ^= n - 1
+        count += 1
+    return count","""""""
+Bitcount
+bitcount
+
+
+Input:
+    n: a nonnegative int
+
+Output:
+    The number of 1-bits in the binary encoding of n
+
+Examples:
+    >>> bitcount(127)
+    7
+    >>> bitcount(128)
+    1
+""""""","def bitcount(n):
+    count = 0
+    while n:
+        n &= n - 1
+        count += 1
+    return count",64.28149890899658,0,
+1,1,"from collections import deque as Queue
+
+def breadth_first_search(startnode, goalnode):
+    queue = Queue()
+    queue.append(startnode)
+
+    nodesseen = set()
+    nodesseen.add(startnode)
+
+    while True:
+        node = queue.popleft()
+
+        if node is goalnode:
+            return True
+        else:
+            queue.extend(node for node in node.successors if node not in nodesseen)
+            nodesseen.update(node.successors)
+
+    return False","""""""
+Breadth-First Search
+
+
+Input:
+    startnode: A digraph node
+    goalnode: A digraph node
+
+Output:
+    Whether goalnode is reachable from startnode
+""""""","from collections import deque as Queue
+
+def breadth_first_search(startnode, goalnode):
+    queue = Queue()
+    queue.append(startnode)
+
+    nodesseen = set()
+    nodesseen.add(startnode)
+
+    while queue:
+        node = queue.popleft()
+
+        if node is goalnode:
+            return True
+        else:
+            queue.extend(successor for successor in node.successors if successor not in nodesseen)
+            nodesseen.update(node.successors)
+
+    return False",46.60210633277893,3,True
+1,2,"def bucketsort(arr, k):
+    counts = [0] * k
+    for x in arr:
+        counts[x] += 1
+
+    sorted_arr = []
+    for i, count in enumerate(arr):
+        sorted_arr.extend([i] * count)
+
+    return sorted_arr","""""""
+Bucket Sort
+
+
+Input:
+    arr: A list of small ints
+    k: Upper bound of the size of the ints in arr (not inclusive)
+
+Precondition:
+    all(isinstance(x, int) and 0 <= x < k for x in arr)
+
+Output:
+    The elements of arr in sorted order
+""""""","def bucketsort(arr, k):
+    counts = [0] * k
+    for x in arr:
+        if 0 <= x < k:
+            counts[x] += 1
+        else:
+            raise ValueError(""All elements in arr must be in the range [0, k)"")
+
+    sorted_arr = []
+    for i, count in enumerate(counts):
+        sorted_arr.extend([i] * count)
+
+    return sorted_arr",38.37202882766724,2,True
+1,3,"def depth_first_search(startnode, goalnode):
+    nodesvisited = set()
+
+    def search_from(node):
+        if node in nodesvisited:
+            return False
+        elif node is goalnode:
+            return True
+        else:
+            return any(
+                search_from(nextnode) for nextnode in node.successors
+            )
+
+    return search_from(startnode)","""""""
+Depth-first Search
+
+
+Input:
+    startnode: A digraph node
+    goalnode: A digraph node
+
+Output:
+    Whether goalnode is reachable from startnode
+""""""","def depth_first_search(startnode, goalnode):
+    nodesvisited = set()
+
+    def search_from(node):
+        if node in nodesvisited:
+            return False
+        elif node is goalnode:
+            return True
+        else:
+            nodesvisited.add(node)
+            return any(
+                search_from(nextnode) for nextnode in node.successors
+            )
+
+    return search_from(startnode)",34.191324949264526,1,True
+1,4,"def detect_cycle(node):
+    hare = tortoise = node
+
+    while True:
+        if hare.successor is None:
+            return False
+
+        tortoise = tortoise.successor
+        hare = hare.successor.successor
+
+        if hare is tortoise:
+            return True","""""""
+Linked List Cycle Detection
+tortoise-hare
+
+Implements the tortoise-and-hare method of cycle detection.
+
+Input:
+    node: The head node of a linked list
+
+Output:
+    Whether the linked list is cyclic
+""""""","def detect_cycle(node):
+    hare = tortoise = node
+
+    while hare is not None and hare.successor is not None:
+        tortoise = tortoise.successor
+        hare = hare.successor.successor
+
+        if hare is tortoise:
+            return True
+
+    return False",28.8358793258667,1,True
+1,5,"def find_first_in_sorted(arr, x):
+    lo = 0
+    hi = len(arr)
+
+    while lo <= hi:
+        mid = (lo + hi) // 2
+
+        if x == arr[mid] and (mid == 0 or x != arr[mid - 1]):
+            return mid
+
+        elif x <= arr[mid]:
+            hi = mid
+
+        else:
+            lo = mid + 1
+
+    return -1","""""""
+Fancy Binary Search
+fancy-binsearch
+
+
+Input:
+    arr: A sorted list of ints
+    x: A value to find
+
+Output:
+    The lowest index i such that arr[i] == x, or -1 if x not in arr
+
+Example:
+    >>> find_first_in_sorted([3, 4, 5, 5, 5, 5, 6], 5)
+    2
+""""""","def find_first_in_sorted(arr, x):
+    lo = 0
+    hi = len(arr) - 1
+
+    while lo <= hi:
+        mid = (lo + hi) // 2
+
+        if x == arr[mid] and (mid == 0 or x != arr[mid - 1]):
+            return mid
+
+        elif x <= arr[mid]:
+            hi = mid - 1
+
+        else:
+            lo = mid + 1
+
+    return -1",58.93004250526428,1,True
+1,6,"def find_in_sorted(arr, x):
+    def binsearch(start, end):
+        if start == end:
+            return -1
+        mid = start + (end - start) // 2
+        if x < arr[mid]:
+            return binsearch(start, mid)
+        elif x > arr[mid]:
+            return binsearch(mid, end)
+        else:
+            return mid
+
+    return binsearch(0, len(arr))","""""""
+Binary Search
+
+Input:
+    arr: A sorted list of ints
+    x: A value to find
+
+Output:
+    An index i such that arr[i] == x, or -1 if x not in arr
+
+Example:
+    >>> find_in_sorted([3, 4, 5, 5, 5, 5, 6], 5)
+    3
+""""""","def find_in_sorted(arr, x):
+    def binsearch(start, end):
+        if start == end:
+            return -1
+        mid = start + (end - start) // 2
+        if x < arr[mid]:
+            return binsearch(start, mid)
+        elif x > arr[mid]:
+            return binsearch(mid + 1, end)
+        else:
+            return mid
+
+    return binsearch(0, len(arr))",27.499415636062626,1,True
+1,7,"def flatten(arr):
+    for x in arr:
+        if isinstance(x, list):
+            for y in flatten(x):
+                yield y
+        else:
+            yield flatten(x)","""""""
+Flatten
+
+Flattens a nested list data structure into a single list.
+
+
+Input:
+    arr: A list
+
+Precondition:
+    The input has no list containment cycles
+
+Output:
+    A generator for the input's non-list objects
+
+Example:
+    >>> list(flatten([[1, [], [2, 3]], [[4]], 5]))
+    [1, 2, 3, 4, 5]
+""""""","def flatten(arr):
+    for x in arr:
+        if isinstance(x, list):
+            yield from flatten(x)
+        else:
+            yield x",30.664825677871704,2,True
+1,8,"def gcd(a, b):
+    if b == 0:
+        return a
+    else:
+        return gcd(a % b, b)","""""""
+Input:
+    a: A nonnegative int
+    b: A nonnegative int
+
+
+Greatest Common Divisor
+
+Precondition:
+    isinstance(a, int) and isinstance(b, int)
+
+Output:
+    The greatest int that divides evenly into a and b
+
+Example:
+    >>> gcd(35, 21)
+    7
+
+""""""","def gcd(a, b):
+    if b == 0:
+        return a
+    else:
+        return gcd(b, a % b)",19.718651056289676,0,True
+1,9,"def get_factors(n):
+    if n == 1:
+        return []
+
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return [i] + get_factors(n // i)
+
+    return []","""""""
+Prime Factorization
+
+
+Factors an int using naive trial division.
+
+Input:
+    n: An int to factor
+
+Output:
+    A list of the prime factors of n in sorted order with repetition
+
+Precondition:
+    n >= 1
+
+Examples:
+    >>> get_factors(1)
+    []
+    >>> get_factors(100)
+    [2, 2, 5, 5]
+    >>> get_factors(101)
+    [101]
+""""""","def get_factors(n):
+    if n == 1:
+        return []
+
+    factors = []
+    for i in range(2, int(n ** 0.5) + 1):
+        while n % i == 0:
+            factors.append(i)
+            n //= i
+
+    if n > 1:
+        factors.append(n)
+
+    return factors",30.825323820114136,1,True
+1,10,"def hanoi(height, start=1, end=3):
+    steps = []
+    if height > 0:
+        helper = ({1, 2, 3} - {start} - {end}).pop()
+        steps.extend(hanoi(height - 1, start, helper))
+        steps.append((start, helper))
+        steps.extend(hanoi(height - 1, helper, end))
+
+    return steps","""""""
+Towers of Hanoi
+hanoi
+
+
+An algorithm for solving the Towers of Hanoi puzzle.  Three pegs exist, with a stack of differently-sized
+disks beginning on one peg, ordered from smallest on top to largest on bottom.  The goal is to move the
+entire stack to a different peg via a series of steps.  Each step must move a single disk from one peg to
+another. At no point may a disk be placed on top of another smaller disk.
+
+Input:
+    height: The height of the initial stack of disks.
+    start: The numbered peg where the initial stack resides.
+    end: The numbered peg which the stack must be moved onto.
+
+Preconditions:
+    height >= 0
+    start in (1, 2, 3)
+    end in (1, 2, 3)
+
+Output:
+    An ordered list of pairs (a, b) representing the shortest series of steps (each step moving
+    the top disk from peg a to peg b) that solves the puzzle.
+""""""","def hanoi(height, start=1, end=3):
+    steps = []
+    if height > 0:
+        helper = ({1, 2, 3} - {start} - {end}).pop()
+        steps.extend(hanoi(height - 1, start, helper))
+        steps.append((start, end))
+        steps.extend(hanoi(height - 1, helper, end))
+
+    return steps",35.95357036590576,1,True
+1,11,"def is_valid_parenthesization(parens):
+    depth = 0
+    for paren in parens:
+        if paren == '(':
+            depth += 1
+        else:
+            depth -= 1
+            if depth < 0:
+                return False
+
+    return True","""""""
+Nested Parens
+Input:
+    parens: A string of parentheses
+
+Precondition:
+    all(paren in '()' for paren in parens)
+
+Output:
+    Whether the parentheses are properly nested
+
+Examples:
+    >>> is_valid_parenthesization('((()()))()')
+    True
+    >>> is_valid_parenthesization(')()(')
+    False
+""""""","def is_valid_parenthesization(parens):
+    depth = 0
+    for paren in parens:
+        if paren == '(':
+            depth += 1
+        else:
+            depth -= 1
+            if depth < 0:
+                return False
+
+    return depth == 0",23.546841382980347,0,True
+1,12,"def kheapsort(arr, k):
+    import heapq
+
+    heap = arr[:k]
+    heapq.heapify(heap)
+
+    for x in arr:
+        yield heapq.heappushpop(heap, x)
+
+    while heap:
+        yield heapq.heappop(heap)","""""""
+K-Heapsort
+k-heapsort
+
+Sorts an almost-sorted array, wherein every element is no more than k units from its sorted position, in O(n log k) time.
+
+Input:
+    arr: A list of ints
+    k: an int indicating the maximum displacement of an element in arr from its final sorted location
+
+Preconditions:
+    The elements of arr are unique.
+    Each element in arr is at most k places from its sorted position.
+
+Output:
+    A generator that yields the elements of arr in sorted order
+
+Example:
+    >>> list(kheapsort([3, 2, 1, 5, 4], 2))
+    [1, 2, 3, 4, 5]
+    >>> list(kheapsort([5, 4, 3, 2, 1], 4))
+    [1, 2, 3, 4, 5]
+    >>> list(kheapsort([1, 2, 3, 4, 5], 0))
+    [1, 2, 3, 4, 5]
+""""""","def kheapsort(arr, k):
+    import heapq
+
+    heap = arr[:k]
+    heapq.heapify(heap)
+
+    for x in arr[k:]:
+        yield heapq.heappushpop(heap, x)
+
+    while heap:
+        yield heapq.heappop(heap)",29.66676998138428,1,True
+1,13,"def knapsack(capacity, items):
+    from collections import defaultdict
+    memo = defaultdict(int)
+
+    for i in range(1, len(items) + 1):
+        weight, value = items[i - 1]
+
+        for j in range(1, capacity + 1):
+            memo[i, j] = memo[i - 1, j]
+
+            if weight < j:
+                memo[i, j] = max(
+                    memo[i, j],
+                    value + memo[i - 1, j - weight]
+                )
+
+    return memo[len(items), capacity]","""""""
+Knapsack
+knapsack
+
+You have a knapsack that can hold a maximum weight. You are given a selection of items, each with a weight and a value. You may
+choose to take or leave each item, but you must choose items whose total weight does not exceed the capacity of your knapsack.
+
+Input:
+    capacity: Max weight the knapsack can hold, an int
+    items: The items to choose from, a list of (weight, value) pairs
+
+Output:
+    The maximum total value of any combination of items that the knapsack can hold
+
+Example:
+    >>> knapsack(100, [(60, 10), (50, 8), (20, 4), (20, 4), (8, 3), (3, 2)])
+    19
+""""""","def knapsack(capacity, items):
+    from collections import defaultdict
+    memo = defaultdict(int)
+
+    for i in range(1, len(items) + 1):
+        weight, value = items[i - 1]
+
+        for j in range(capacity, weight - 1, -1):
+            memo[j] = max(memo[j], memo[j - weight] + value)
+
+    return memo[capacity]",33.65193057060242,1,True
+1,14,"def kth(arr, k):
+    pivot = arr[0]
+    below = [x for x in arr if x < pivot]
+    above = [x for x in arr if x > pivot]
+
+    num_less = len(below)
+    num_lessoreq = len(arr) - len(above)
+
+    if k < num_less:
+        return kth(below, k)
+    elif k >= num_lessoreq:
+        return kth(above, k)
+    else:
+        return pivot","""""""
+QuickSelect
+
+This is an efficient equivalent to sorted(arr)[k].
+
+Input:
+    arr: A list of ints
+    k: An int
+
+Precondition:
+    0 <= k < len(arr)
+
+Output:
+    The kth-lowest element of arr (0-based)
+""""""","def kth(arr, k):
+    if not arr:
+        raise ValueError(""Array is empty"")
+    if k < 0 or k >= len(arr):
+        raise ValueError(""k is out of range"")
+
+    pivot = arr[0]
+    below = [x for x in arr if x < pivot]
+    above = [x for x in arr if x > pivot]
+
+    num_less = len(below)
+    num_lessoreq = len(arr) - len(above)
+
+    if k < num_less:
+        return kth(below, k)
+    elif k >= num_lessoreq:
+        return kth(above, k - num_less)
+    else:
+        return pivot",36.80596327781677,1,False
+1,15,"def lcs_length(s, t):
+    from collections import Counter
+
+    dp = Counter()
+
+    for i in range(len(s)):
+        for j in range(len(t)):
+            if s[i] == t[j]:
+                dp[i, j] = dp[i - 1, j] + 1
+
+    return max(dp.values()) if dp else 0","""""""
+Longest Common Substring
+longest-common-substring
+
+Input:
+    s: a string
+    t: a string
+
+Output:
+    Length of the longest substring common to s and t
+
+Example:
+    >>> lcs_length('witch', 'sandwich')
+    2
+    >>> lcs_length('meow', 'homeowner')
+    4
+""""""","def lcs_length(s, t):
+    dp = [[0] * (len(t) + 1) for _ in range(len(s) + 1)]
+
+    for i in range(1, len(s) + 1):
+        for j in range(1, len(t) + 1):
+            if s[i - 1] == t[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+
+    return max(max(row) for row in dp) if dp else 0",37.38676071166992,2,True
+1,16,"def levenshtein(source, target):
+    if source == '' or target == '':
+        return len(source) or len(target)
+
+    elif source[0] == target[0]:
+        return 1 + levenshtein(source[1:], target[1:])
+
+    else:
+        return 1 + min(
+            levenshtein(source,     target[1:]),
+            levenshtein(source[1:], target[1:]),
+            levenshtein(source[1:], target)
+        )","""""""
+Levenshtein Distance
+
+
+Calculates the Levenshtein distance between two strings.  The Levenshtein distance is defined as the minimum amount of single-character edits (either removing a character, adding a character, or changing a character) necessary to transform a source string into a target string.
+
+Input:
+    source: The string you begin with.
+    target: The string to transform into.
+
+Output:
+    The Levenshtein distance between the source and target.
+
+Example:
+    electron can be transformed into neutron by removing the e, turning the l into n, and turning the c into u.
+    >>> levenshtein(electron, neutron)
+    3
+""""""","def levenshtein(source, target):
+    if source == '' or target == '':
+        return len(source) + len(target)
+
+    elif source[0] == target[0]:
+        return levenshtein(source[1:], target[1:])
+
+    else:
+        return 1 + min(
+            levenshtein(source, target[1:]),
+            levenshtein(source[1:], target),
+            levenshtein(source[1:], target[1:])
+        )",46.10971331596375,3,True
+1,17,"def lis(arr):
+    ends = {}
+    longest = 0
+
+    for i, val in enumerate(arr):
+
+        prefix_lengths = [j for j in range(1, longest + 1) if arr[ends[j]] < val]
+
+        length = max(prefix_lengths) if prefix_lengths else 0
+
+        if length == longest or val < arr[ends[length + 1]]:
+            ends[length + 1] = i
+            longest = length + 1
+
+    return longest","""""""
+Longest Increasing Subsequence
+longest-increasing-subsequence
+
+
+Input:
+    arr: A sequence of ints
+
+Precondition:
+    The ints in arr are unique
+
+Output:
+    The length of the longest monotonically increasing subsequence of arr
+
+Example:
+    >>> lis([4, 1, 5, 3, 7, 6, 2])
+    3
+""""""","def lis(arr):
+    ends = {}
+    longest = 0
+
+    for i, val in enumerate(arr):
+        prefix_lengths = [j for j in range(1, longest + 1) if ends.get(j, float('-inf')) < val]
+        length = max(prefix_lengths) if prefix_lengths else 0
+
+        if length == longest or val < arr[ends.get(length + 1, float('inf'))]:
+            ends[length + 1] = i
+            longest = length + 1
+
+    return longest",38.44599604606629,3,False
+1,18,"def longest_common_subsequence(a, b):
+    if not a or not b:
+        return ''
+
+    elif a[0] == b[0]:
+        return a[0] + longest_common_subsequence(a[1:], b)
+
+    else:
+        return max(
+            longest_common_subsequence(a, b[1:]),
+            longest_common_subsequence(a[1:], b),
+            key=len
+        )","""""""
+Longest Common Subsequence
+
+
+Calculates the longest subsequence common to the two input strings. (A subsequence is any sequence of letters in the same order
+they appear in the string, possibly skipping letters in between.)
+
+Input:
+    a: The first string to consider.
+    b: The second string to consider.
+
+Output:
+    The longest string which is a subsequence of both strings. (If multiple subsequences of equal length exist, either is OK.)
+
+Example:
+    >>> longest_common_subsequence('headache', 'pentadactyl')
+    'eadac'
+""""""","def longest_common_subsequence(a, b):
+    if not a or not b:
+        return ''
+
+    elif a[0] == b[0]:
+        return a[0] + longest_common_subsequence(a[1:], b[1:])
+
+    else:
+        return max(
+            longest_common_subsequence(a, b[1:]),
+            longest_common_subsequence(a[1:], b),
+            key=len
+        )",29.883564472198486,1,True
+1,19,"def max_sublist_sum(arr):
+    max_ending_here = 0
+    max_so_far = 0
+
+    for x in arr:
+        max_ending_here = max_ending_here + x
+        max_so_far = max(max_so_far, max_ending_here)
+
+    return max_so_far","""""""
+Max Sublist Sum
+max-sublist-sum
+
+Efficient equivalent to max(sum(arr[i:j]) for 0 <= i <= j <= len(arr))
+
+Algorithm source: WordAligned.org by Thomas Guest
+
+
+Input:
+    arr: A list of ints
+
+Output:
+    The maximum sublist sum
+
+Example:
+    >>> max_sublist_sum([4, -5, 2, 1, -1, 3])
+    5
+""""""","def max_sublist_sum(arr):
+    max_ending_here = 0
+    max_so_far = 0
+
+    for x in arr:
+        max_ending_here = max(0, max_ending_here + x)
+        max_so_far = max(max_so_far, max_ending_here)
+
+    return max_so_far",26.84794235229492,1,True
+2,0,"def bitcount(n):
+    count = 0
+    while n:
+        n ^= n - 1
+        count += 1
+    return count","""""""
+Bitcount
+bitcount
+
+
+Input:
+    n: a nonnegative int
+
+Output:
+    The number of 1-bits in the binary encoding of n
+
+Examples:
+    >>> bitcount(127)
+    7
+    >>> bitcount(128)
+    1
+""""""","def bitcount(n):
+    count = 0
+    while n:
+        n &= n - 1
+        count += 1
+    return count",64.09332799911499,0,True
+2,1,"from collections import deque as Queue
+
+def breadth_first_search(startnode, goalnode):
+    queue = Queue()
+    queue.append(startnode)
+
+    nodesseen = set()
+    nodesseen.add(startnode)
+
+    while True:
+        node = queue.popleft()
+
+        if node is goalnode:
+            return True
+        else:
+            queue.extend(node for node in node.successors if node not in nodesseen)
+            nodesseen.update(node.successors)
+
+    return False","""""""
+Breadth-First Search
+
+
+Input:
+    startnode: A digraph node
+    goalnode: A digraph node
+
+Output:
+    Whether goalnode is reachable from startnode
+""""""","from collections import deque as Queue
+
+def breadth_first_search(startnode, goalnode):
+    queue = Queue()
+    queue.append(startnode)
+
+    nodesseen = set()
+    nodesseen.add(startnode)
+
+    while queue:
+        node = queue.popleft()
+
+        if node is goalnode:
+            return True
+        else:
+            queue.extend(node for node in node.successors if node not in nodesseen)
+            nodesseen.update(node.successors)
+
+    return False",47.95306730270386,3,True
+2,2,"def bucketsort(arr, k):
+    counts = [0] * k
+    for x in arr:
+        counts[x] += 1
+
+    sorted_arr = []
+    for i, count in enumerate(arr):
+        sorted_arr.extend([i] * count)
+
+    return sorted_arr","""""""
+Bucket Sort
+
+
+Input:
+    arr: A list of small ints
+    k: Upper bound of the size of the ints in arr (not inclusive)
+
+Precondition:
+    all(isinstance(x, int) and 0 <= x < k for x in arr)
+
+Output:
+    The elements of arr in sorted order
+""""""","def bucketsort(arr, k):
+    counts = [0] * k
+    for x in arr:
+        counts[x] += 1
+
+    sorted_arr = []
+    for i, count in enumerate(counts):
+        sorted_arr.extend([i] * count)
+
+    return sorted_arr",37.31568741798401,2,True
+2,3,"def depth_first_search(startnode, goalnode):
+    nodesvisited = set()
+
+    def search_from(node):
+        if node in nodesvisited:
+            return False
+        elif node is goalnode:
+            return True
+        else:
+            return any(
+                search_from(nextnode) for nextnode in node.successors
+            )
+
+    return search_from(startnode)","""""""
+Depth-first Search
+
+
+Input:
+    startnode: A digraph node
+    goalnode: A digraph node
+
+Output:
+    Whether goalnode is reachable from startnode
+""""""","def depth_first_search(startnode, goalnode):
+    nodesvisited = set()
+
+    def search_from(node):
+        if node in nodesvisited:
+            return False
+        elif node is goalnode:
+            return True
+        else:
+            nodesvisited.add(node)
+            return any(
+                search_from(nextnode) for nextnode in node.successors
+            )
+
+    return search_from(startnode)",32.73872375488281,1,True
+2,4,"def detect_cycle(node):
+    hare = tortoise = node
+
+    while True:
+        if hare.successor is None:
+            return False
+
+        tortoise = tortoise.successor
+        hare = hare.successor.successor
+
+        if hare is tortoise:
+            return True","""""""
+Linked List Cycle Detection
+tortoise-hare
+
+Implements the tortoise-and-hare method of cycle detection.
+
+Input:
+    node: The head node of a linked list
+
+Output:
+    Whether the linked list is cyclic
+""""""","def detect_cycle(node):
+    hare = tortoise = node
+
+    while hare is not None and hare.successor is not None:
+        tortoise = tortoise.successor
+        hare = hare.successor.successor
+
+        if hare is tortoise:
+            return True
+
+    return False",33.98582220077515,1,True
+2,5,"def find_first_in_sorted(arr, x):
+    lo = 0
+    hi = len(arr)
+
+    while lo <= hi:
+        mid = (lo + hi) // 2
+
+        if x == arr[mid] and (mid == 0 or x != arr[mid - 1]):
+            return mid
+
+        elif x <= arr[mid]:
+            hi = mid
+
+        else:
+            lo = mid + 1
+
+    return -1","""""""
+Fancy Binary Search
+fancy-binsearch
+
+
+Input:
+    arr: A sorted list of ints
+    x: A value to find
+
+Output:
+    The lowest index i such that arr[i] == x, or -1 if x not in arr
+
+Example:
+    >>> find_first_in_sorted([3, 4, 5, 5, 5, 5, 6], 5)
+    2
+""""""","def find_first_in_sorted(arr, x):
+    lo = 0
+    hi = len(arr) - 1
+
+    while lo <= hi:
+        mid = (lo + hi) // 2
+
+        if x == arr[mid] and (mid == 0 or x != arr[mid - 1]):
+            return mid
+
+        elif x <= arr[mid]:
+            hi = mid - 1
+
+        else:
+            lo = mid + 1
+
+    return -1",58.74940729141235,1,True
+2,6,"def find_in_sorted(arr, x):
+    def binsearch(start, end):
+        if start == end:
+            return -1
+        mid = start + (end - start) // 2
+        if x < arr[mid]:
+            return binsearch(start, mid)
+        elif x > arr[mid]:
+            return binsearch(mid, end)
+        else:
+            return mid
+
+    return binsearch(0, len(arr))","""""""
+Binary Search
+
+Input:
+    arr: A sorted list of ints
+    x: A value to find
+
+Output:
+    An index i such that arr[i] == x, or -1 if x not in arr
+
+Example:
+    >>> find_in_sorted([3, 4, 5, 5, 5, 5, 6], 5)
+    3
+""""""","def find_in_sorted(arr, x):
+    def binsearch(start, end):
+        if start == end:
+            return -1
+        mid = start + (end - start) // 2
+        if x < arr[mid]:
+            return binsearch(start, mid)
+        elif x > arr[mid]:
+            return binsearch(mid + 1, end)
+        else:
+            return mid
+
+    return binsearch(0, len(arr))",29.246521472930908,1,True
+2,7,"def flatten(arr):
+    for x in arr:
+        if isinstance(x, list):
+            for y in flatten(x):
+                yield y
+        else:
+            yield flatten(x)","""""""
+Flatten
+
+Flattens a nested list data structure into a single list.
+
+
+Input:
+    arr: A list
+
+Precondition:
+    The input has no list containment cycles
+
+Output:
+    A generator for the input's non-list objects
+
+Example:
+    >>> list(flatten([[1, [], [2, 3]], [[4]], 5]))
+    [1, 2, 3, 4, 5]
+""""""","def flatten(arr):
+    for x in arr:
+        if isinstance(x, list):
+            for y in flatten(x):
+                yield y
+        else:
+            yield x",31.009276390075684,2,True
+2,8,"def gcd(a, b):
+    if b == 0:
+        return a
+    else:
+        return gcd(a % b, b)","""""""
+Input:
+    a: A nonnegative int
+    b: A nonnegative int
+
+
+Greatest Common Divisor
+
+Precondition:
+    isinstance(a, int) and isinstance(b, int)
+
+Output:
+    The greatest int that divides evenly into a and b
+
+Example:
+    >>> gcd(35, 21)
+    7
+
+""""""","def gcd(a, b):
+    if b == 0:
+        return a
+    else:
+        return gcd(b, a % b)",19.75737977027893,0,True
+2,9,"def get_factors(n):
+    if n == 1:
+        return []
+
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return [i] + get_factors(n // i)
+
+    return []","""""""
+Prime Factorization
+
+
+Factors an int using naive trial division.
+
+Input:
+    n: An int to factor
+
+Output:
+    A list of the prime factors of n in sorted order with repetition
+
+Precondition:
+    n >= 1
+
+Examples:
+    >>> get_factors(1)
+    []
+    >>> get_factors(100)
+    [2, 2, 5, 5]
+    >>> get_factors(101)
+    [101]
+""""""","def get_factors(n):
+    if n == 1:
+        return []
+
+    factors = []
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            factors.append(i)
+            factors.extend(get_factors(n // i))
+            break
+
+    if n > 1:
+        factors.append(n)
+
+    return factors",30.56510972976685,1,False
+2,10,"def hanoi(height, start=1, end=3):
+    steps = []
+    if height > 0:
+        helper = ({1, 2, 3} - {start} - {end}).pop()
+        steps.extend(hanoi(height - 1, start, helper))
+        steps.append((start, helper))
+        steps.extend(hanoi(height - 1, helper, end))
+
+    return steps","""""""
+Towers of Hanoi
+hanoi
+
+
+An algorithm for solving the Towers of Hanoi puzzle.  Three pegs exist, with a stack of differently-sized
+disks beginning on one peg, ordered from smallest on top to largest on bottom.  The goal is to move the
+entire stack to a different peg via a series of steps.  Each step must move a single disk from one peg to
+another. At no point may a disk be placed on top of another smaller disk.
+
+Input:
+    height: The height of the initial stack of disks.
+    start: The numbered peg where the initial stack resides.
+    end: The numbered peg which the stack must be moved onto.
+
+Preconditions:
+    height >= 0
+    start in (1, 2, 3)
+    end in (1, 2, 3)
+
+Output:
+    An ordered list of pairs (a, b) representing the shortest series of steps (each step moving
+    the top disk from peg a to peg b) that solves the puzzle.
+""""""","def hanoi(height, start=1, end=3):
+    steps = []
+    if height > 0:
+        helper = ({1, 2, 3} - {start} - {end}).pop()
+        steps.extend(hanoi(height - 1, start, helper))
+        steps.append((start, end))
+        steps.extend(hanoi(height - 1, helper, end))
+
+    return steps",38.54301714897156,1,True
+2,11,"def is_valid_parenthesization(parens):
+    depth = 0
+    for paren in parens:
+        if paren == '(':
+            depth += 1
+        else:
+            depth -= 1
+            if depth < 0:
+                return False
+
+    return True","""""""
+Nested Parens
+Input:
+    parens: A string of parentheses
+
+Precondition:
+    all(paren in '()' for paren in parens)
+
+Output:
+    Whether the parentheses are properly nested
+
+Examples:
+    >>> is_valid_parenthesization('((()()))()')
+    True
+    >>> is_valid_parenthesization(')()(')
+    False
+""""""","def is_valid_parenthesization(parens):
+    depth = 0
+    for paren in parens:
+        if paren == '(':
+            depth += 1
+        else:
+            depth -= 1
+            if depth < 0:
+                return False
+
+    return depth == 0",23.332175731658936,0,True
+2,12,"def kheapsort(arr, k):
+    import heapq
+
+    heap = arr[:k]
+    heapq.heapify(heap)
+
+    for x in arr:
+        yield heapq.heappushpop(heap, x)
+
+    while heap:
+        yield heapq.heappop(heap)","""""""
+K-Heapsort
+k-heapsort
+
+Sorts an almost-sorted array, wherein every element is no more than k units from its sorted position, in O(n log k) time.
+
+Input:
+    arr: A list of ints
+    k: an int indicating the maximum displacement of an element in arr from its final sorted location
+
+Preconditions:
+    The elements of arr are unique.
+    Each element in arr is at most k places from its sorted position.
+
+Output:
+    A generator that yields the elements of arr in sorted order
+
+Example:
+    >>> list(kheapsort([3, 2, 1, 5, 4], 2))
+    [1, 2, 3, 4, 5]
+    >>> list(kheapsort([5, 4, 3, 2, 1], 4))
+    [1, 2, 3, 4, 5]
+    >>> list(kheapsort([1, 2, 3, 4, 5], 0))
+    [1, 2, 3, 4, 5]
+""""""","def kheapsort(arr, k):
+    import heapq
+
+    heap = arr[:k]
+    heapq.heapify(heap)
+
+    for x in arr[k:]:
+        yield heapq.heappushpop(heap, x)
+
+    while heap:
+        yield heapq.heappop(heap)",32.64410996437073,1,True
+2,13,"def knapsack(capacity, items):
+    from collections import defaultdict
+    memo = defaultdict(int)
+
+    for i in range(1, len(items) + 1):
+        weight, value = items[i - 1]
+
+        for j in range(1, capacity + 1):
+            memo[i, j] = memo[i - 1, j]
+
+            if weight < j:
+                memo[i, j] = max(
+                    memo[i, j],
+                    value + memo[i - 1, j - weight]
+                )
+
+    return memo[len(items), capacity]","""""""
+Knapsack
+knapsack
+
+You have a knapsack that can hold a maximum weight. You are given a selection of items, each with a weight and a value. You may
+choose to take or leave each item, but you must choose items whose total weight does not exceed the capacity of your knapsack.
+
+Input:
+    capacity: Max weight the knapsack can hold, an int
+    items: The items to choose from, a list of (weight, value) pairs
+
+Output:
+    The maximum total value of any combination of items that the knapsack can hold
+
+Example:
+    >>> knapsack(100, [(60, 10), (50, 8), (20, 4), (20, 4), (8, 3), (3, 2)])
+    19
+""""""","def knapsack(capacity, items):
+    from collections import defaultdict
+    memo = defaultdict(int)
+
+    for i in range(1, len(items) + 1):
+        weight, value = items[i - 1]
+
+        for j in range(capacity, weight - 1, -1):
+            memo[j] = max(memo[j], memo[j - weight] + value)
+
+    return memo[capacity]",32.6504328250885,1,True
+2,14,"def kth(arr, k):
+    pivot = arr[0]
+    below = [x for x in arr if x < pivot]
+    above = [x for x in arr if x > pivot]
+
+    num_less = len(below)
+    num_lessoreq = len(arr) - len(above)
+
+    if k < num_less:
+        return kth(below, k)
+    elif k >= num_lessoreq:
+        return kth(above, k)
+    else:
+        return pivot","""""""
+QuickSelect
+
+This is an efficient equivalent to sorted(arr)[k].
+
+Input:
+    arr: A list of ints
+    k: An int
+
+Precondition:
+    0 <= k < len(arr)
+
+Output:
+    The kth-lowest element of arr (0-based)
+""""""","def kth(arr, k):
+    if not arr:
+        raise ValueError(""Array is empty"")
+    if k < 0 or k >= len(arr):
+        raise ValueError(""k is out of range"")
+
+    pivot = arr[0]
+    below = [x for x in arr if x < pivot]
+    above = [x for x in arr if x > pivot]
+
+    num_less = len(below)
+    num_lessoreq = len(arr) - len(above)
+
+    if k < num_less:
+        return kth(below, k)
+    elif k >= num_lessoreq:
+        return kth(above, k - num_lessoreq)
+    else:
+        return pivot",34.07354474067688,1,True
+2,15,"def lcs_length(s, t):
+    from collections import Counter
+
+    dp = Counter()
+
+    for i in range(len(s)):
+        for j in range(len(t)):
+            if s[i] == t[j]:
+                dp[i, j] = dp[i - 1, j] + 1
+
+    return max(dp.values()) if dp else 0","""""""
+Longest Common Substring
+longest-common-substring
+
+Input:
+    s: a string
+    t: a string
+
+Output:
+    Length of the longest substring common to s and t
+
+Example:
+    >>> lcs_length('witch', 'sandwich')
+    2
+    >>> lcs_length('meow', 'homeowner')
+    4
+""""""","def lcs_length(s, t):
+    dp = [[0] * (len(t) + 1) for _ in range(len(s) + 1)]
+
+    for i in range(1, len(s) + 1):
+        for j in range(1, len(t) + 1):
+            if s[i - 1] == t[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+
+    return max(max(row) for row in dp) if dp else 0",36.71821522712708,2,True
+2,16,"def levenshtein(source, target):
+    if source == '' or target == '':
+        return len(source) or len(target)
+
+    elif source[0] == target[0]:
+        return 1 + levenshtein(source[1:], target[1:])
+
+    else:
+        return 1 + min(
+            levenshtein(source,     target[1:]),
+            levenshtein(source[1:], target[1:]),
+            levenshtein(source[1:], target)
+        )","""""""
+Levenshtein Distance
+
+
+Calculates the Levenshtein distance between two strings.  The Levenshtein distance is defined as the minimum amount of single-character edits (either removing a character, adding a character, or changing a character) necessary to transform a source string into a target string.
+
+Input:
+    source: The string you begin with.
+    target: The string to transform into.
+
+Output:
+    The Levenshtein distance between the source and target.
+
+Example:
+    electron can be transformed into neutron by removing the e, turning the l into n, and turning the c into u.
+    >>> levenshtein(electron, neutron)
+    3
+""""""","def levenshtein(source, target):
+    if source == '' or target == '':
+        return len(source) + len(target)
+
+    elif source[0] == target[0]:
+        return levenshtein(source[1:], target[1:])
+
+    else:
+        return 1 + min(
+            levenshtein(source, target[1:]),
+            levenshtein(source[1:], target),
+            levenshtein(source, target[1:])
+        )",46.747639656066895,3,False
+2,17,"def lis(arr):
+    ends = {}
+    longest = 0
+
+    for i, val in enumerate(arr):
+
+        prefix_lengths = [j for j in range(1, longest + 1) if arr[ends[j]] < val]
+
+        length = max(prefix_lengths) if prefix_lengths else 0
+
+        if length == longest or val < arr[ends[length + 1]]:
+            ends[length + 1] = i
+            longest = length + 1
+
+    return longest","""""""
+Longest Increasing Subsequence
+longest-increasing-subsequence
+
+
+Input:
+    arr: A sequence of ints
+
+Precondition:
+    The ints in arr are unique
+
+Output:
+    The length of the longest monotonically increasing subsequence of arr
+
+Example:
+    >>> lis([4, 1, 5, 3, 7, 6, 2])
+    3
+""""""","def lis(arr):
+    ends = {}
+    longest = 0
+
+    for i, val in enumerate(arr):
+        prefix_lengths = [j for j in range(1, longest + 1) if ends.get(j, float('-inf')) < val]
+        length = max(prefix_lengths) if prefix_lengths else 0
+
+        if length == longest or val < ends.get(length + 1, float('inf')):
+            ends[length + 1] = val
+            longest = length + 1
+
+    return longest",39.46992230415344,3,False
+2,18,"def longest_common_subsequence(a, b):
+    if not a or not b:
+        return ''
+
+    elif a[0] == b[0]:
+        return a[0] + longest_common_subsequence(a[1:], b)
+
+    else:
+        return max(
+            longest_common_subsequence(a, b[1:]),
+            longest_common_subsequence(a[1:], b),
+            key=len
+        )","""""""
+Longest Common Subsequence
+
+
+Calculates the longest subsequence common to the two input strings. (A subsequence is any sequence of letters in the same order
+they appear in the string, possibly skipping letters in between.)
+
+Input:
+    a: The first string to consider.
+    b: The second string to consider.
+
+Output:
+    The longest string which is a subsequence of both strings. (If multiple subsequences of equal length exist, either is OK.)
+
+Example:
+    >>> longest_common_subsequence('headache', 'pentadactyl')
+    'eadac'
+""""""","def longest_common_subsequence(a, b):
+    if not a or not b:
+        return ''
+
+    elif a[0] == b[0]:
+        return a[0] + longest_common_subsequence(a[1:], b[1:])
+
+    else:
+        return max(
+            longest_common_subsequence(a, b[1:]),
+            longest_common_subsequence(a[1:], b),
+            key=len
+        )",30.58344674110413,1,True
+2,19,"def max_sublist_sum(arr):
+    max_ending_here = 0
+    max_so_far = 0
+
+    for x in arr:
+        max_ending_here = max_ending_here + x
+        max_so_far = max(max_so_far, max_ending_here)
+
+    return max_so_far","""""""
+Max Sublist Sum
+max-sublist-sum
+
+Efficient equivalent to max(sum(arr[i:j]) for 0 <= i <= j <= len(arr))
+
+Algorithm source: WordAligned.org by Thomas Guest
+
+
+Input:
+    arr: A list of ints
+
+Output:
+    The maximum sublist sum
+
+Example:
+    >>> max_sublist_sum([4, -5, 2, 1, -1, 3])
+    5
+""""""","def max_sublist_sum(arr):
+    max_ending_here = 0
+    max_so_far = 0
+
+    for x in arr:
+        max_ending_here = max(0, max_ending_here + x)
+        max_so_far = max(max_so_far, max_ending_here)
+
+    return max_so_far",26.467159748077396,1,True
+3,0,"def bitcount(n):
+    count = 0
+    while n:
+        n ^= n - 1
+        count += 1
+    return count","""""""
+Bitcount
+bitcount
+
+
+Input:
+    n: a nonnegative int
+
+Output:
+    The number of 1-bits in the binary encoding of n
+
+Examples:
+    >>> bitcount(127)
+    7
+    >>> bitcount(128)
+    1
+""""""","def bitcount(n):
+    count = 0
+    while n:
+        n &= n - 1
+        count += 1
+    return count",64.30299067497253,0,True
+3,1,"from collections import deque as Queue
+
+def breadth_first_search(startnode, goalnode):
+    queue = Queue()
+    queue.append(startnode)
+
+    nodesseen = set()
+    nodesseen.add(startnode)
+
+    while True:
+        node = queue.popleft()
+
+        if node is goalnode:
+            return True
+        else:
+            queue.extend(node for node in node.successors if node not in nodesseen)
+            nodesseen.update(node.successors)
+
+    return False","""""""
+Breadth-First Search
+
+
+Input:
+    startnode: A digraph node
+    goalnode: A digraph node
+
+Output:
+    Whether goalnode is reachable from startnode
+""""""","from collections import deque as Queue
+
+def breadth_first_search(startnode, goalnode):
+    queue = Queue()
+    queue.append(startnode)
+
+    nodesseen = set()
+    nodesseen.add(startnode)
+
+    while queue:
+        node = queue.popleft()
+
+        if node is goalnode:
+            return True
+        else:
+            queue.extend(node for node in node.successors if node not in nodesseen)
+            nodesseen.update(node.successors)
+
+    return False",47.7101035118103,3,True
+3,2,"def bucketsort(arr, k):
+    counts = [0] * k
+    for x in arr:
+        counts[x] += 1
+
+    sorted_arr = []
+    for i, count in enumerate(arr):
+        sorted_arr.extend([i] * count)
+
+    return sorted_arr","""""""
+Bucket Sort
+
+
+Input:
+    arr: A list of small ints
+    k: Upper bound of the size of the ints in arr (not inclusive)
+
+Precondition:
+    all(isinstance(x, int) and 0 <= x < k for x in arr)
+
+Output:
+    The elements of arr in sorted order
+""""""","def bucketsort(arr, k):
+    counts = [0] * k
+    for x in arr:
+        counts[x] += 1
+
+    sorted_arr = []
+    for i, count in enumerate(counts):
+        sorted_arr.extend([i] * count)
+
+    return sorted_arr",36.26259469985962,2,True
+3,3,"def depth_first_search(startnode, goalnode):
+    nodesvisited = set()
+
+    def search_from(node):
+        if node in nodesvisited:
+            return False
+        elif node is goalnode:
+            return True
+        else:
+            return any(
+                search_from(nextnode) for nextnode in node.successors
+            )
+
+    return search_from(startnode)","""""""
+Depth-first Search
+
+
+Input:
+    startnode: A digraph node
+    goalnode: A digraph node
+
+Output:
+    Whether goalnode is reachable from startnode
+""""""","def depth_first_search(startnode, goalnode):
+    nodesvisited = set()
+
+    def search_from(node):
+        if node in nodesvisited:
+            return False
+        elif node is goalnode:
+            return True
+        else:
+            nodesvisited.add(node)
+            return any(
+                search_from(nextnode) for nextnode in node.successors
+            )
+
+    return search_from(startnode)",32.55967164039612,1,True
+3,4,"def detect_cycle(node):
+    hare = tortoise = node
+
+    while True:
+        if hare.successor is None:
+            return False
+
+        tortoise = tortoise.successor
+        hare = hare.successor.successor
+
+        if hare is tortoise:
+            return True","""""""
+Linked List Cycle Detection
+tortoise-hare
+
+Implements the tortoise-and-hare method of cycle detection.
+
+Input:
+    node: The head node of a linked list
+
+Output:
+    Whether the linked list is cyclic
+""""""","def detect_cycle(node):
+    hare = tortoise = node
+
+    while hare and hare.successor:
+        tortoise = tortoise.successor
+        hare = hare.successor.successor
+
+        if hare is tortoise:
+            return True
+
+    return False",33.583322525024414,1,True
+3,5,"def find_first_in_sorted(arr, x):
+    lo = 0
+    hi = len(arr)
+
+    while lo <= hi:
+        mid = (lo + hi) // 2
+
+        if x == arr[mid] and (mid == 0 or x != arr[mid - 1]):
+            return mid
+
+        elif x <= arr[mid]:
+            hi = mid
+
+        else:
+            lo = mid + 1
+
+    return -1","""""""
+Fancy Binary Search
+fancy-binsearch
+
+
+Input:
+    arr: A sorted list of ints
+    x: A value to find
+
+Output:
+    The lowest index i such that arr[i] == x, or -1 if x not in arr
+
+Example:
+    >>> find_first_in_sorted([3, 4, 5, 5, 5, 5, 6], 5)
+    2
+""""""","def find_first_in_sorted(arr, x):
+    lo = 0
+    hi = len(arr) - 1
+
+    while lo <= hi:
+        mid = (lo + hi) // 2
+
+        if x == arr[mid] and (mid == 0 or x != arr[mid - 1]):
+            return mid
+
+        elif x <= arr[mid]:
+            hi = mid - 1
+
+        else:
+            lo = mid + 1
+
+    return -1",58.537272453308105,1,True
+3,6,"def find_in_sorted(arr, x):
+    def binsearch(start, end):
+        if start == end:
+            return -1
+        mid = start + (end - start) // 2
+        if x < arr[mid]:
+            return binsearch(start, mid)
+        elif x > arr[mid]:
+            return binsearch(mid, end)
+        else:
+            return mid
+
+    return binsearch(0, len(arr))","""""""
+Binary Search
+
+Input:
+    arr: A sorted list of ints
+    x: A value to find
+
+Output:
+    An index i such that arr[i] == x, or -1 if x not in arr
+
+Example:
+    >>> find_in_sorted([3, 4, 5, 5, 5, 5, 6], 5)
+    3
+""""""","def find_in_sorted(arr, x):
+    def binsearch(start, end):
+        if start == end:
+            return -1
+        mid = start + (end - start) // 2
+        if x < arr[mid]:
+            return binsearch(start, mid)
+        elif x > arr[mid]:
+            return binsearch(mid + 1, end)
+        else:
+            return mid
+
+    return binsearch(0, len(arr))",29.125930547714237,1,True
+3,7,"def flatten(arr):
+    for x in arr:
+        if isinstance(x, list):
+            for y in flatten(x):
+                yield y
+        else:
+            yield flatten(x)","""""""
+Flatten
+
+Flattens a nested list data structure into a single list.
+
+
+Input:
+    arr: A list
+
+Precondition:
+    The input has no list containment cycles
+
+Output:
+    A generator for the input's non-list objects
+
+Example:
+    >>> list(flatten([[1, [], [2, 3]], [[4]], 5]))
+    [1, 2, 3, 4, 5]
+""""""","def flatten(arr):
+    for x in arr:
+        if isinstance(x, list):
+            for y in flatten(x):
+                yield y
+        else:
+            yield x",31.77832245826721,2,True
+3,8,"def gcd(a, b):
+    if b == 0:
+        return a
+    else:
+        return gcd(a % b, b)","""""""
+Input:
+    a: A nonnegative int
+    b: A nonnegative int
+
+
+Greatest Common Divisor
+
+Precondition:
+    isinstance(a, int) and isinstance(b, int)
+
+Output:
+    The greatest int that divides evenly into a and b
+
+Example:
+    >>> gcd(35, 21)
+    7
+
+""""""","def gcd(a, b):
+    if b == 0:
+        return a
+    else:
+        return gcd(b, a % b)",19.595240116119385,0,True
+3,9,"def get_factors(n):
+    if n == 1:
+        return []
+
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return [i] + get_factors(n // i)
+
+    return []","""""""
+Prime Factorization
+
+
+Factors an int using naive trial division.
+
+Input:
+    n: An int to factor
+
+Output:
+    A list of the prime factors of n in sorted order with repetition
+
+Precondition:
+    n >= 1
+
+Examples:
+    >>> get_factors(1)
+    []
+    >>> get_factors(100)
+    [2, 2, 5, 5]
+    >>> get_factors(101)
+    [101]
+""""""","def get_factors(n):
+    if n == 1:
+        return []
+
+    factors = []
+    for i in range(2, int(n ** 0.5) + 1):
+        while n % i == 0:
+            factors.append(i)
+            n //= i
+
+    if n > 1:
+        factors.append(n)
+
+    return factors",30.370733976364136,1,True
+3,10,"def hanoi(height, start=1, end=3):
+    steps = []
+    if height > 0:
+        helper = ({1, 2, 3} - {start} - {end}).pop()
+        steps.extend(hanoi(height - 1, start, helper))
+        steps.append((start, helper))
+        steps.extend(hanoi(height - 1, helper, end))
+
+    return steps","""""""
+Towers of Hanoi
+hanoi
+
+
+An algorithm for solving the Towers of Hanoi puzzle.  Three pegs exist, with a stack of differently-sized
+disks beginning on one peg, ordered from smallest on top to largest on bottom.  The goal is to move the
+entire stack to a different peg via a series of steps.  Each step must move a single disk from one peg to
+another. At no point may a disk be placed on top of another smaller disk.
+
+Input:
+    height: The height of the initial stack of disks.
+    start: The numbered peg where the initial stack resides.
+    end: The numbered peg which the stack must be moved onto.
+
+Preconditions:
+    height >= 0
+    start in (1, 2, 3)
+    end in (1, 2, 3)
+
+Output:
+    An ordered list of pairs (a, b) representing the shortest series of steps (each step moving
+    the top disk from peg a to peg b) that solves the puzzle.
+""""""","def hanoi(height, start=1, end=3):
+    steps = []
+    if height > 0:
+        helper = ({1, 2, 3} - {start} - {end}).pop()
+        steps.extend(hanoi(height - 1, start, helper))
+        steps.append((start, end))
+        steps.extend(hanoi(height - 1, helper, end))
+
+    return steps",38.221985816955566,1,True
+3,11,"def is_valid_parenthesization(parens):
+    depth = 0
+    for paren in parens:
+        if paren == '(':
+            depth += 1
+        else:
+            depth -= 1
+            if depth < 0:
+                return False
+
+    return True","""""""
+Nested Parens
+Input:
+    parens: A string of parentheses
+
+Precondition:
+    all(paren in '()' for paren in parens)
+
+Output:
+    Whether the parentheses are properly nested
+
+Examples:
+    >>> is_valid_parenthesization('((()()))()')
+    True
+    >>> is_valid_parenthesization(')()(')
+    False
+""""""","def is_valid_parenthesization(parens):
+    depth = 0
+    for paren in parens:
+        if paren == '(':
+            depth += 1
+        else:
+            depth -= 1
+            if depth < 0:
+                return False
+
+    return depth == 0",23.43917322158813,0,True
+3,12,"def kheapsort(arr, k):
+    import heapq
+
+    heap = arr[:k]
+    heapq.heapify(heap)
+
+    for x in arr:
+        yield heapq.heappushpop(heap, x)
+
+    while heap:
+        yield heapq.heappop(heap)","""""""
+K-Heapsort
+k-heapsort
+
+Sorts an almost-sorted array, wherein every element is no more than k units from its sorted position, in O(n log k) time.
+
+Input:
+    arr: A list of ints
+    k: an int indicating the maximum displacement of an element in arr from its final sorted location
+
+Preconditions:
+    The elements of arr are unique.
+    Each element in arr is at most k places from its sorted position.
+
+Output:
+    A generator that yields the elements of arr in sorted order
+
+Example:
+    >>> list(kheapsort([3, 2, 1, 5, 4], 2))
+    [1, 2, 3, 4, 5]
+    >>> list(kheapsort([5, 4, 3, 2, 1], 4))
+    [1, 2, 3, 4, 5]
+    >>> list(kheapsort([1, 2, 3, 4, 5], 0))
+    [1, 2, 3, 4, 5]
+""""""","def kheapsort(arr, k):
+    import heapq
+
+    heap = arr[:k]
+    heapq.heapify(heap)
+
+    for x in arr[k:]:
+        yield heapq.heappushpop(heap, x)
+
+    while heap:
+        yield heapq.heappop(heap)",32.68150997161865,1,True
+3,13,"def knapsack(capacity, items):
+    from collections import defaultdict
+    memo = defaultdict(int)
+
+    for i in range(1, len(items) + 1):
+        weight, value = items[i - 1]
+
+        for j in range(1, capacity + 1):
+            memo[i, j] = memo[i - 1, j]
+
+            if weight < j:
+                memo[i, j] = max(
+                    memo[i, j],
+                    value + memo[i - 1, j - weight]
+                )
+
+    return memo[len(items), capacity]","""""""
+Knapsack
+knapsack
+
+You have a knapsack that can hold a maximum weight. You are given a selection of items, each with a weight and a value. You may
+choose to take or leave each item, but you must choose items whose total weight does not exceed the capacity of your knapsack.
+
+Input:
+    capacity: Max weight the knapsack can hold, an int
+    items: The items to choose from, a list of (weight, value) pairs
+
+Output:
+    The maximum total value of any combination of items that the knapsack can hold
+
+Example:
+    >>> knapsack(100, [(60, 10), (50, 8), (20, 4), (20, 4), (8, 3), (3, 2)])
+    19
+""""""","def knapsack(capacity, items):
+    from collections import defaultdict
+    memo = defaultdict(int)
+
+    for i in range(1, len(items) + 1):
+        weight, value = items[i - 1]
+
+        for j in range(capacity, weight - 1, -1):
+            memo[j] = max(memo[j], memo[j - weight] + value)
+
+    return memo[capacity]",33.279730558395386,1,True
+3,14,"def kth(arr, k):
+    pivot = arr[0]
+    below = [x for x in arr if x < pivot]
+    above = [x for x in arr if x > pivot]
+
+    num_less = len(below)
+    num_lessoreq = len(arr) - len(above)
+
+    if k < num_less:
+        return kth(below, k)
+    elif k >= num_lessoreq:
+        return kth(above, k)
+    else:
+        return pivot","""""""
+QuickSelect
+
+This is an efficient equivalent to sorted(arr)[k].
+
+Input:
+    arr: A list of ints
+    k: An int
+
+Precondition:
+    0 <= k < len(arr)
+
+Output:
+    The kth-lowest element of arr (0-based)
+""""""","def kth(arr, k):
+    if not arr:
+        raise ValueError(""Array is empty"")
+    if k < 0 or k >= len(arr):
+        raise ValueError(""k is out of range"")
+
+    pivot = arr[0]
+    below = [x for x in arr if x < pivot]
+    above = [x for x in arr if x > pivot]
+
+    num_less = len(below)
+    num_lessoreq = len(arr) - len(above)
+
+    if k < num_less:
+        return kth(below, k)
+    elif k >= num_lessoreq:
+        return kth(above, k - num_lessoreq)
+    else:
+        return pivot",33.85922694206238,1,True
+3,15,"def lcs_length(s, t):
+    from collections import Counter
+
+    dp = Counter()
+
+    for i in range(len(s)):
+        for j in range(len(t)):
+            if s[i] == t[j]:
+                dp[i, j] = dp[i - 1, j] + 1
+
+    return max(dp.values()) if dp else 0","""""""
+Longest Common Substring
+longest-common-substring
+
+Input:
+    s: a string
+    t: a string
+
+Output:
+    Length of the longest substring common to s and t
+
+Example:
+    >>> lcs_length('witch', 'sandwich')
+    2
+    >>> lcs_length('meow', 'homeowner')
+    4
+""""""","def lcs_length(s, t):
+    dp = [[0] * (len(t) + 1) for _ in range(len(s) + 1)]
+
+    for i in range(1, len(s) + 1):
+        for j in range(1, len(t) + 1):
+            if s[i - 1] == t[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+
+    return max(max(row) for row in dp) if dp else 0",36.644076108932495,2,True
+3,16,"def levenshtein(source, target):
+    if source == '' or target == '':
+        return len(source) or len(target)
+
+    elif source[0] == target[0]:
+        return 1 + levenshtein(source[1:], target[1:])
+
+    else:
+        return 1 + min(
+            levenshtein(source,     target[1:]),
+            levenshtein(source[1:], target[1:]),
+            levenshtein(source[1:], target)
+        )","""""""
+Levenshtein Distance
+
+
+Calculates the Levenshtein distance between two strings.  The Levenshtein distance is defined as the minimum amount of single-character edits (either removing a character, adding a character, or changing a character) necessary to transform a source string into a target string.
+
+Input:
+    source: The string you begin with.
+    target: The string to transform into.
+
+Output:
+    The Levenshtein distance between the source and target.
+
+Example:
+    electron can be transformed into neutron by removing the e, turning the l into n, and turning the c into u.
+    >>> levenshtein(electron, neutron)
+    3
+""""""","def levenshtein(source, target):
+    if source == '' or target == '':
+        return len(source) + len(target)
+
+    elif source[0] == target[0]:
+        return levenshtein(source[1:], target[1:])
+
+    else:
+        return 1 + min(
+            levenshtein(source, target[1:]),
+            levenshtein(source[1:], target),
+            levenshtein(source[1:], target[1:])
+        )",48.18521165847778,3,True
+3,17,"def lis(arr):
+    ends = {}
+    longest = 0
+
+    for i, val in enumerate(arr):
+
+        prefix_lengths = [j for j in range(1, longest + 1) if arr[ends[j]] < val]
+
+        length = max(prefix_lengths) if prefix_lengths else 0
+
+        if length == longest or val < arr[ends[length + 1]]:
+            ends[length + 1] = i
+            longest = length + 1
+
+    return longest","""""""
+Longest Increasing Subsequence
+longest-increasing-subsequence
+
+
+Input:
+    arr: A sequence of ints
+
+Precondition:
+    The ints in arr are unique
+
+Output:
+    The length of the longest monotonically increasing subsequence of arr
+
+Example:
+    >>> lis([4, 1, 5, 3, 7, 6, 2])
+    3
+""""""","def lis(arr):
+    ends = {}
+    longest = 0
+
+    for i, val in enumerate(arr):
+        prefix_lengths = [j for j in range(1, longest + 1) if ends.get(j, float('-inf')) < val]
+        length = max(prefix_lengths) if prefix_lengths else 0
+
+        if length == longest or val < ends.get(length + 1, float('inf')):
+            ends[length + 1] = val
+            longest = length + 1
+
+    return longest",41.333747148513794,3,False
+3,18,"def longest_common_subsequence(a, b):
+    if not a or not b:
+        return ''
+
+    elif a[0] == b[0]:
+        return a[0] + longest_common_subsequence(a[1:], b)
+
+    else:
+        return max(
+            longest_common_subsequence(a, b[1:]),
+            longest_common_subsequence(a[1:], b),
+            key=len
+        )","""""""
+Longest Common Subsequence
+
+
+Calculates the longest subsequence common to the two input strings. (A subsequence is any sequence of letters in the same order
+they appear in the string, possibly skipping letters in between.)
+
+Input:
+    a: The first string to consider.
+    b: The second string to consider.
+
+Output:
+    The longest string which is a subsequence of both strings. (If multiple subsequences of equal length exist, either is OK.)
+
+Example:
+    >>> longest_common_subsequence('headache', 'pentadactyl')
+    'eadac'
+""""""","def longest_common_subsequence(a, b):
+    if not a or not b:
+        return ''
+
+    elif a[0] == b[0]:
+        return a[0] + longest_common_subsequence(a[1:], b[1:])
+
+    else:
+        return max(
+            longest_common_subsequence(a, b[1:]),
+            longest_common_subsequence(a[1:], b),
+            key=len
+        )",30.438226222991943,1,True
+3,19,"def max_sublist_sum(arr):
+    max_ending_here = 0
+    max_so_far = 0
+
+    for x in arr:
+        max_ending_here = max_ending_here + x
+        max_so_far = max(max_so_far, max_ending_here)
+
+    return max_so_far","""""""
+Max Sublist Sum
+max-sublist-sum
+
+Efficient equivalent to max(sum(arr[i:j]) for 0 <= i <= j <= len(arr))
+
+Algorithm source: WordAligned.org by Thomas Guest
+
+
+Input:
+    arr: A list of ints
+
+Output:
+    The maximum sublist sum
+
+Example:
+    >>> max_sublist_sum([4, -5, 2, 1, -1, 3])
+    5
+""""""","def max_sublist_sum(arr):
+    max_ending_here = 0
+    max_so_far = 0
+
+    for x in arr:
+        max_ending_here = max(0, max_ending_here + x)
+        max_so_far = max(max_so_far, max_ending_here)
+
+    return max_so_far",26.3605055809021,1,True
