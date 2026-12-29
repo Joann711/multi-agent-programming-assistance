@@ -46,4 +46,4 @@ Multi-agent system for Python code review, error detection, debugging, and corre
 
 ## Status
 
-**Still Room for Improvement, Any advice or guidance is appreciated :).**
+**Still Room for Improvement, Any advice or guidance is appreciated**
